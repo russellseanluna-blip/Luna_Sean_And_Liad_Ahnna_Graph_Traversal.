@@ -1,140 +1,62 @@
-import java.util.*;
 
-public class Graph {
-    private int V;
-    private List<List<Integer>> adj;
+class Graph:
+    def __init__(self, vertices):
+        self.vertices = vertices
+        self.graph = {i: [] for i in range(vertices)}
 
-    public Graph(int V) {
-        this.V = V;
-        adj = new ArrayList<>();
+    def add_edge(self, u, v):
+        self.graph[u].append(v)
+        self.graph[v].append(u)
 
-        for (int i = 0; i < V; i++) {
-            adj.add(new ArrayList<>());
-        }
-    }
+    def DFS(self, start):
+        visited = set()
+        stack = [start]
 
-    public void addEdge(int u, int v) {
-        adj.get(u).add(v);
-        adj.get(v).add(u);
-    }
+        print("DFS:", end=" ")
 
-    public List<Integer> neighbors(int u) {
-        return adj.get(u);
-    }
+        while stack:
+            current = stack.pop()
 
-    public void printGraph() {
-        System.out.println("Adjacency List:");
+            if current not in visited:
+                visited.add(current)
+                print(current, end=" ")
 
-        for (int i = 0; i < V; i++) {
-            System.out.println(i + " -> " + adj.get(i));
-        }
-    }
+                for neighbor in reversed(self.graph[current]):
+                    if neighbor not in visited:
+                        stack.append(neighbor)
 
-    // Recursive DFS
-    public void dfsFrom(int start) {
-        boolean[] visited = new boolean[V];
+        print()
 
-        System.out.print("Recursive DFS: ");
-        dfsHelper(start, visited);
-        System.out.println();
-    }
+    def BFS(self, start):
+        visited = set()
+        queue = [start]
+        visited.add(start)
 
-    private void dfsHelper(int u, boolean[] visited) {
-        visited[u] = true;
-        System.out.print(u + " ");
+        print("BFS:", end=" ")
 
-        for (int v : neighbors(u)) {
-            if (!visited[v]) {
-                dfsHelper(v, visited);
-            }
-        }
-    }
+        while queue:
+            current = queue.pop(0)
+            print(current, end=" ")
 
-    // Iterative DFS
-    public void iterativeDFS(int start) {
-        boolean[] visited = new boolean[V];
-        Stack<Integer> stack = new Stack<>();
+            for neighbor in self.graph[current]:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append(neighbor)
 
-        stack.push(start);
+        print()
 
-        System.out.print("Iterative DFS: ");
 
-        while (!stack.isEmpty()) {
-            int u = stack.pop();
+g = Graph(6)
 
-            if (visited[u]) {
-                continue;
-            }
+g.add_edge(0, 1)
+g.add_edge(0, 2)
+g.add_edge(1, 3)
+g.add_edge(1, 4)
+g.add_edge(2, 4)
+g.add_edge(3, 5)
+g.add_edge(4, 5)
 
-            visited[u] = true;
-            System.out.print(u + " ");
+print("GRAPH TRAVERSAL RESULTS")
 
-            List<Integer> list = neighbors(u);
-
-            for (int i = list.size() - 1; i >= 0; i--) {
-                int v = list.get(i);
-
-                if (!visited[v]) {
-                    stack.push(v);
-                }
-            }
-        }
-
-        System.out.println();
-    }
-
-    // BFS
-    public void bfs(int start) {
-        boolean[] visited = new boolean[V];
-        int[] distance = new int[V];
-        int[] parent = new int[V];
-
-        Arrays.fill(distance, -1);
-        Arrays.fill(parent, -1);
-
-        Queue<Integer> queue = new LinkedList<>();
-
-        visited[start] = true;
-        distance[start] = 0;
-        queue.add(start);
-
-        System.out.print("BFS: ");
-
-        while (!queue.isEmpty()) {
-            int u = queue.remove();
-            System.out.print(u + " ");
-
-            for (int v : neighbors(u)) {
-                if (!visited[v]) {
-                    visited[v] = true;
-                    distance[v] = distance[u] + 1;
-                    parent[v] = u;
-                    queue.add(v);
-                }
-            }
-        }
-
-        System.out.println();
-        System.out.println("Distances: " + Arrays.toString(distance));
-        System.out.println("Parents: " + Arrays.toString(parent));
-    }
-
-    public static void main(String[] args) {
-        Graph g = new Graph(6);
-
-        g.addEdge(0, 1);
-        g.addEdge(0, 2);
-        g.addEdge(1, 3);
-        g.addEdge(1, 4);
-        g.addEdge(2, 4);
-        g.addEdge(3, 5);
-        g.addEdge(4, 5);
-
-        g.printGraph();
-
-        System.out.println();
-        g.dfsFrom(0);
-        g.iterativeDFS(0);
-        g.bfs(0);
-    }
-}
+g.DFS(0)
+g.BFS(0)
